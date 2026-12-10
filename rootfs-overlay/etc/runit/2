@@ -1,10 +1,7 @@
 #!/bin/sh
-# Monara Linux - runit stage 2 (service manager)
-# Called by runit after stage 1 exits. Runs forever.
+# Monara Linux - runit stage 2 (service supervision, runs forever).
+PATH=/usr/bin:/usr/sbin:/bin:/sbin
+export PATH
 
-PATH=/usr/bin:/usr/sbin
-
-echo "[ Monara ] Stage 2: Starting services..."
-
-# Start runsvdir to manage all services under /etc/runit/runsvdir/default
+echo "[ Monara ] Stage 2: starting services"
 exec runsvdir -P /etc/runit/runsvdir/default

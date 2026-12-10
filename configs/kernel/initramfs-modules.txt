@@ -1,0 +1,35 @@
+# Kernel modules copied into the initramfs (basenames, one per line).
+# Only what is needed to find and mount the real root device belongs here.
+# Modules built into the kernel are skipped automatically.
+
+# Block/storage
+ahci
+sd_mod
+sr_mod
+nvme
+virtio_blk
+virtio_scsi
+usb_storage
+uas
+loop
+dm_mod
+
+# USB host controllers
+xhci_hcd
+ehci_pci
+ohci_pci
+
+# Network (needed to fetch an initramfs over NFS is out of scope,
+# but useful for early dhcp on unusual setups)
+virtio_net
+e1000e
+r8169
+
+# Filesystems
+ext4
+vfat
+fat
+isofs
+overlay
+squashfs
+btrfs

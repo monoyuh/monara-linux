@@ -1,7 +1,6 @@
-.PHONY: all fetch build iso clean distclean run help
+.PHONY: all fetch build rootfs kernel initramfs iso run run-nokvm check smoke clean distclean help
 
-# Monara Linux Build System
-# Run targets from the monara/ directory
+# Monara Linux build system. Run targets from the monara/ directory.
 
 all: fetch build iso
 
@@ -9,18 +8,28 @@ fetch:
 	@./scripts/fetch.sh
 
 build:
-	@./scripts/build-all.sh
+	@./scripts/build.sh
+
+rootfs:
+	@./scripts/build-rootfs.sh
+
+kernel:
+	@./scripts/build-kernel.sh
+
+initramfs:
+	@./scripts/build-initramfs.sh
 
 iso:
 	@./iso/mkiso.sh
 
-hybrid:
-	@./build-hybrid.sh
+check:
+	@./scripts/check.sh
 
-quick: all
+smoke: iso
+	@./scripts/smoke-test.sh
 
 clean:
-	rm -rf cache rootfs iso/boot iso/limine.cfg
+	rm -rf cache rootfs iso/boot iso/EFI iso/limine.conf
 	rm -f monara-*.iso
 
 distclean: clean
@@ -29,30 +38,21 @@ distclean: clean
 run: monara-*.iso
 	@echo "==> Booting Monara in QEMU..."
 	@ISO=$$(ls monara-*.iso 2>/dev/null | head -1); \
-	if [ -n "$$ISO" ]; then \
-		qemu-system-x86_64 -cdrom "$$ISO" -m 256M -enable-kvm -smp 2 -serial stdio; \
-	else \
-		echo "No ISO found. Run 'make all' first."; \
-	fi
+	exec qemu-system-x86_64 -cdrom "$$ISO" -m 512M -smp 2 -display none -serial stdio
 
 run-nokvm: monara-*.iso
 	@echo "==> Booting Monara in QEMU (no KVM)..."
 	@ISO=$$(ls monara-*.iso 2>/dev/null | head -1); \
-	if [ -n "$$ISO" ]; then \
-		qemu-system-x86_64 -cdrom "$$ISO" -m 256M -smp 2 -serial stdio; \
-	else \
-		echo "No ISO found. Run 'make all' first."; \
-	fi
+	exec qemu-system-x86_64 -cdrom "$$ISO" -m 512M -smp 2 -display none -serial stdio
 
 help:
 	@echo "Monara Linux Build System"
-	@echo "  make fetch   - Download all source tarballs"
-	@echo "  make build   - Build packages, kernel, initramfs"
-	@echo "  make iso     - Create bootable ISO"
-	@echo "  make run     - Boot in QEMU (with KVM)"
-	@echo "  make clean   - Remove build artifacts"
+	@echo "  make fetch      - Download kernel, runit, Limine"
+	@echo "  make build      - Build rootfs, kernel and initramfs"
+	@echo "  make iso        - Create the live ISO"
+	@echo "  make check      - Syntax/static checks"
+	@echo "  make smoke      - Build ISO and boot it in QEMU"
+	@echo "  make run        - Boot the ISO in QEMU with serial console"
+	@echo "  make clean      - Remove build artifacts"
 	@echo ""
-	@echo "CPU baseline: edit CPU_BASELINE in 'config'"
-	@echo "  native      = your exact CPU (default)"
-	@echo "  x86-64-v3   = Haswell+ (Clear Linux target)"
-	@echo "  x86-64-v4   = Skylake-X+ (AVX-512)"
+	@echo "Overrides: PROFILE=desktop  CPU_BASELINE=x86-64-v3  USE_LTO=1"

@@ -1,0 +1,21 @@
+# Monara Linux - desktop profile
+# Extends the minimal profile with a small X11 desktop.
+# Nothing here starts systemd: runit launches the X server via startx.
+
+xorg-server
+xorg-xinit
+xf86-input-libinput
+mesa
+libinput
+openbox
+xterm
+firefox
+alsa-utils
+dbus
+pipewire
+pipewire-alsa
+pipewire-pulse
+ttf-dejavu
+xdg-utils
+xdg-user-dirs
+polkit

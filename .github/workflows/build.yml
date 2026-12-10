@@ -3,9 +3,13 @@ name: Build Monara Linux ISO
 on:
   push:
     branches: [ "main" ]
+    tags: [ "v*" ]
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -16,34 +20,33 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install build deps
+      - name: Install build dependencies
         run: |
           pacman -Syu --noconfirm
           pacman -S --noconfirm \
-            base-devel gcc make wget curl \
-            bc flex bison xorriso python \
-            openssl libarchive
+            base-devel gcc make wget curl tar cpio gzip xz \
+            bc flex bison xorriso kmod archlinux-keyring \
+            qemu-system-x86
 
-      - name: Fetch kernel and runit sources
+      - name: Static checks
         shell: bash
-        run: |
-          cd "$GITHUB_WORKSPACE"
-          mkdir -p sources
-          . ./config
-          wget -q "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-$LINUX_VERSION.tar.xz" -O "sources/linux-$LINUX_VERSION.tar.xz" &
-          wget -q "https://github.com/PhialsBasement/runit/releases/download/2.2.0/runit-$RUNIT_VERSION.tar.gz" -O "sources/runit-$RUNIT_VERSION.tar.gz" &
-          wait
+        run: make check
 
-      - name: Build hybrid (binary packages + custom kernel)
+      - name: Fetch sources
         shell: bash
-        run: |
-          cd "$GITHUB_WORKSPACE"
-          . ./config
-          . ./scripts/lib.sh
-          bash build-hybrid.sh
+        run: make fetch
 
-      - name: Create ISO
+      - name: Build rootfs, kernel and initramfs
+        shell: bash
+        run: make build
+
+      - name: Build ISO
+        shell: bash
         run: make iso
+
+      - name: Smoke boot in QEMU
+        shell: bash
+        run: make smoke
 
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
@@ -51,10 +54,19 @@ jobs:
           name: monara-linux-iso
           path: monara-*.iso
           compression-level: 0
+          if-no-files-found: error
 
-      - name: Upload initramfs (debug)
+      - name: Upload smoke log
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: monara-initramfs
-          path: iso/boot/initramfs.gz
-          compression-level: 0
+          name: monara-smoke-log
+          path: cache/smoke.log
+          if-no-files-found: ignore
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: monara-*.iso
+          generate_release_notes: true

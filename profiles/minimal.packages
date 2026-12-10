@@ -1,0 +1,53 @@
+# Monara Linux - minimal profile
+# CLI-only base for servers, development and the live installer.
+# One package per line; '#' starts a comment. Do not add meta packages
+# that pull systemd (notably the Arch "base" group).
+
+coreutils
+bash
+filesystem
+glibc
+gcc-libs
+pacman
+busybox
+util-linux
+kmod
+e2fsprogs
+dosfstools
+grep
+sed
+gawk
+findutils
+diffutils
+patch
+tar
+gzip
+xz
+zstd
+bzip2
+cpio
+less
+nano
+iproute2
+iputils
+dhcpcd
+wpa_supplicant
+iw
+openssh
+ca-certificates
+curl
+wget
+git
+python
+man-db
+man-pages
+bash-completion
+linux-firmware
+kbd
+tzdata
+shadow
+sudo
+procps-ng
+pciutils
+usbutils
+which

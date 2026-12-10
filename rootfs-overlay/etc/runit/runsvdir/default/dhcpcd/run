@@ -1,0 +1,5 @@
+#!/bin/sh
+# Monara Linux - DHCP on wired interfaces. USB tethering uses its own
+# service, so usb0 is excluded here.
+exec 2>&1
+exec dhcpcd -n -w --denyinterfaces usb0
