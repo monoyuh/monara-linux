@@ -7,7 +7,7 @@ source scripts/lib.sh
 
 check_deps pacman pacman-key gcc make tar
 
-mkdir -p "$ROOTFS_DIR" "$CACHE_DIR/pacman-pkg" "$SOURCES_DIR"
+mkdir -p "$ROOTFS_DIR" "$ROOTFS_DIR/var/lib/pacman" "$CACHE_DIR/pacman-pkg" "$SOURCES_DIR"
 # Arch's filesystem package owns /bin, /lib, /sbin and /usr (merged usr).
 # Only create directories it does not provide.
 for d in boot dev etc home mnt opt proc root run srv sys tmp var; do
