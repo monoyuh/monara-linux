@@ -15,8 +15,12 @@ if [ ! -f "$srcdir/Makefile" ]; then
 fi
 cd "$srcdir"
 
-if [ ! -f "$srcdir/.config" ] || [ "$CONFIGS_DIR/kernel/gen-config.sh" -nt "$srcdir/.config" ]; then
+config_hash=$(sha256sum "$CONFIGS_DIR/kernel/gen-config.sh" | cut -d' ' -f1)
+if [ ! -f "$srcdir/.config" ] || \
+   [ ! -f "$srcdir/.monara-config-hash" ] || \
+   [ "$(cat "$srcdir/.monara-config-hash")" != "$config_hash" ]; then
     bash "$CONFIGS_DIR/kernel/gen-config.sh" "$srcdir" "$srcdir/.config"
+    printf '%s\n' "$config_hash" > "$srcdir/.monara-config-hash"
 fi
 
 # Arch's OpenSSL has no ENGINE symbols; we never use PKCS#11 keys.
