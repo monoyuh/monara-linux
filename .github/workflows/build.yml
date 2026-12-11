@@ -64,13 +64,13 @@ jobs:
         run: |
           set -uo pipefail
           qemu-img create -f qcow2 /tmp/monara-test.qcow2 20G >/dev/null
-          printf '%s\n' /dev/sda YES monara-test testuser UTC \
-            testpass testpass testpass testpass > /tmp/install-answers.txt
           timeout 300 qemu-system-x86_64 \
             -cdrom "$(ls monara-*.iso | head -1)" \
             -drive file=/tmp/monara-test.qcow2,format=qcow2 \
             -m 3072 -smp 2 -display none -serial stdio -no-reboot \
-            < /tmp/install-answers.txt > /tmp/monara-install.log 2>&1 || true
+            < <(sleep 60; printf '%s\n' root monara-install /dev/sda YES \
+              monara-test testuser UTC testpass testpass testpass testpass) \
+            > /tmp/monara-install.log 2>&1 || true
           grep -q 'Monara Linux installed to /dev/sda' /tmp/monara-install.log || {
             echo 'installer did not complete' >&2
             tail -60 /tmp/monara-install.log >&2
