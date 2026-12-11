@@ -68,7 +68,7 @@ jobs:
             -cdrom "$(ls monara-*.iso | head -1)" \
             -drive file=/tmp/monara-test.qcow2,format=qcow2 \
             -m 3072 -smp 2 -display none -serial stdio -no-reboot \
-            < <(sleep 60; printf '%s\n' root monara-install /dev/sda YES \
+            < <(sleep 30; printf '%s\n' root '' monara-install /dev/sda YES \
               monara-test testuser UTC testpass testpass testpass testpass) \
             > /tmp/monara-install.log 2>&1 || true
           grep -q 'Monara Linux installed to /dev/sda' /tmp/monara-install.log || {
