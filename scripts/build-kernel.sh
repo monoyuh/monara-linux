@@ -51,7 +51,7 @@ cp System.map "$ISO_DIR/boot/System.map-monara"
 info "Installing kernel modules"
 rm -rf "$CACHE_DIR/kernel-modules"
 run_make INSTALL_MOD_PATH="$CACHE_DIR/kernel-modules" modules_install
-run_make INSTALL_MOD_PATH="$CACHE_DIR/kernel-modules" firmware_install 2>/dev/null || true
+make "$MAKEFLAGS" INSTALL_MOD_PATH="$CACHE_DIR/kernel-modules" firmware_install 2>/dev/null || true
 
 kernelver=$(make -s kernelrelease)
 rm -rf "$ROOTFS_DIR/usr/lib/modules/$kernelver"

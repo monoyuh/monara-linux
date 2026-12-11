@@ -100,9 +100,13 @@ copy_runtime_libs() {
 
     interp=$(readelf -l "$binary" 2>/dev/null | \
         sed -n 's/.*interpreter: *\([^]]*\)].*/\1/p' | head -1)
-    if [ -n "$interp" ] && [ -f "$ROOTFS_DIR$interp" ]; then
-        cp -L "$ROOTFS_DIR$interp" "$dest/lib/$(basename "$interp")" 2>/dev/null || true
-        ln -sf "/lib/$(basename "$interp")" "$dest/lib64/$(basename "$interp")" 2>/dev/null || true
+    if [ -n "$interp" ]; then
+        local interp_src="$ROOTFS_DIR$interp"
+        [ -f "$interp_src" ] || interp_src=$(find_lib_in_rootfs "$(basename "$interp")")
+        if [ -n "$interp_src" ] && [ -f "$interp_src" ]; then
+            cp -L "$interp_src" "$dest/lib/$(basename "$interp")" 2>/dev/null || true
+            ln -sf "/lib/$(basename "$interp")" "$dest/lib64/$(basename "$interp")" 2>/dev/null || true
+        fi
     fi
 
     for lib in $(needed_libs "$binary"); do
