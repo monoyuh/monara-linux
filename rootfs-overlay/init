@@ -47,7 +47,14 @@ done
 resolve_root() {
     case "$1" in
         UUID=*)
-            blkid -U "${1#UUID=}" 2>/dev/null
+            local wanted="${1#UUID=}" dev found_uuid
+            blkid -U "$wanted" 2>/dev/null && return 0
+            for dev in /sys/class/block/*; do
+                dev="/dev/$(basename "$dev")"
+                [ -b "$dev" ] || continue
+                found_uuid=$(blkid -s UUID -o value "$dev" 2>/dev/null)
+                [ "$found_uuid" = "$wanted" ] && { echo "$dev"; return 0; }
+            done
             ;;
         LABEL=*)
             blkid -L "${1#LABEL=}" 2>/dev/null
@@ -84,6 +91,8 @@ done
 
 if [ -z "$dev" ]; then
     echo "[ Monara ] Could not find root device ($root); dropping to rescue shell."
+    echo "[ Monara ] Block devices: /dev/sd* /dev/nvme* /dev/vd*"
+    echo /dev/sd* /dev/nvme* /dev/vd* 2>/dev/null || true
     exec /bin/sh
 fi
 
