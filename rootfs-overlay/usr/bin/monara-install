@@ -71,6 +71,7 @@ mkfs.vfat -F32 -n MONARA_EFI "${P}2" >/dev/null || err "Failed to format EFI par
 mkfs.ext4 -F -L MONARA_ROOT "${P}3" >/dev/null || err "Failed to format root partition"
 
 msg "Mounting target"
+mkdir -p /mnt/target
 mount "${P}3" /mnt/target
 mkdir -p /mnt/target/boot
 mount "${P}2" /mnt/target/boot
