@@ -1,0 +1,3 @@
+#!/bin/sh
+# Monara Linux - login on the serial console (also used by CI).
+exec /usr/bin/agetty --noclear 115200 ttyS0 linux
