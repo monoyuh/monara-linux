@@ -61,6 +61,12 @@ mkdir -p "$ISO_DIR/boot"
 
 info "Initramfs: $(ls -lh "$ISO_DIR/boot/initramfs.gz" | awk '{print $5}')"
 
+# Keep the boot files in the live rootfs too, so monara-install can copy
+# them onto an installed system.
+mkdir -p "$ROOTFS_DIR/boot"
+cp "$ISO_DIR/boot/vmlinuz-monara" "$ROOTFS_DIR/boot/"
+cp "$ISO_DIR/boot/initramfs.gz" "$ROOTFS_DIR/boot/"
+
 # The live ISO has no disk to switch_root into, so it carries a second
 # initramfs that is the complete rootfs. Installed systems use the tiny one.
 live="$CACHE_DIR/initramfs-live"
