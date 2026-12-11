@@ -118,13 +118,13 @@ serial_baudrate: 115200
     protocol: linux
     kernel_path: boot():/vmlinuz-monara
     module_path: boot():/initramfs.gz
-    cmdline: root=UUID=$ROOT_UUID rw console=tty0 loglevel=3 quiet
+    cmdline: root=UUID=$ROOT_UUID rw console=tty0 console=ttyS0,115200 loglevel=3
 
 /Monara Linux (verbose)
     protocol: linux
     kernel_path: boot():/vmlinuz-monara
     module_path: boot():/initramfs.gz
-    cmdline: root=UUID=$ROOT_UUID rw console=tty0 loglevel=7
+    cmdline: root=UUID=$ROOT_UUID rw console=tty0 console=ttyS0,115200 loglevel=7
 EOF
 
 if [ -x /usr/bin/limine ]; then
