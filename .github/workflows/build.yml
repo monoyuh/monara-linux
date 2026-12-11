@@ -26,7 +26,7 @@ jobs:
           pacman -S --noconfirm \
             base-devel gcc make wget curl tar cpio gzip xz \
             bc flex bison xorriso kmod archlinux-keyring \
-            qemu-system-x86 qemu-img
+            qemu-system-x86 qemu-img expect
 
       - name: Cache build intermediates
         uses: actions/cache@v4
@@ -64,13 +64,40 @@ jobs:
         run: |
           set -uo pipefail
           qemu-img create -f qcow2 /tmp/monara-test.qcow2 20G >/dev/null
-          timeout 300 qemu-system-x86_64 \
-            -cdrom "$(ls monara-*.iso | head -1)" \
+          cat > /tmp/install.exp <<'EXPECT'
+          set timeout 300
+          log_file /tmp/monara-install.log
+          spawn qemu-system-x86_64 \
+            -cdrom [lindex $argv 0] \
             -drive file=/tmp/monara-test.qcow2,format=qcow2 \
-            -m 3072 -smp 2 -display none -serial stdio -no-reboot \
-            < <(sleep 30; printf '%s\n' root '' monara-install /dev/sda YES \
-              monara-test testuser UTC testpass testpass testpass testpass) \
-            > /tmp/monara-install.log 2>&1 || true
+            -m 3072 -smp 2 -display none -serial stdio -no-reboot
+          expect "login:"
+          send "root\r"
+          expect "Password:"
+          send "\r"
+          expect -re {# $}
+          send "monara-install\r"
+          expect "Target disk"
+          send "/dev/sda\r"
+          expect "Type YES"
+          send "YES\r"
+          expect "Hostname"
+          send "monara-test\r"
+          expect "Username"
+          send "testuser\r"
+          expect "Timezone"
+          send "UTC\r"
+          expect -re {password:}
+          send "testpass\r"
+          expect -re {password:}
+          send "testpass\r"
+          expect -re {password:}
+          send "testpass\r"
+          expect -re {password:}
+          send "testpass\r"
+          expect "Monara Linux installed to /dev/sda"
+          EXPECT
+          expect /tmp/install.exp "$(ls monara-*.iso | head -1)" || true
           grep -q 'Monara Linux installed to /dev/sda' /tmp/monara-install.log || {
             echo 'installer did not complete' >&2
             tail -60 /tmp/monara-install.log >&2
