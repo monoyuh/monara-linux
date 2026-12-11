@@ -68,9 +68,10 @@ chmod +x "$ROOTFS_DIR/init" "$ROOTFS_DIR/usr/bin/monara-install" 2>/dev/null || 
 # Ensure a usable live account even if the shadow package layout differs.
 grep -q '^root:' "$ROOTFS_DIR/etc/passwd" 2>/dev/null || \
     echo 'root:x:0:0:root:/root:/bin/bash' >> "$ROOTFS_DIR/etc/passwd"
-# The live image logs in as root with no password; shadow's default is locked.
-sed -i 's/^root:.*/root::0:0:99999:7:::/' "$ROOTFS_DIR/etc/shadow" 2>/dev/null || \
-    echo 'root::0:0:99999:7:::' > "$ROOTFS_DIR/etc/shadow"
+# The live image logs in as root with no password. A non-zero last-change
+# field avoids forcing an immediate password change on login.
+sed -i 's/^root:.*/root::20000:0:99999:7:::/' "$ROOTFS_DIR/etc/shadow" 2>/dev/null || \
+    echo 'root::20000:0:99999:7:::' > "$ROOTFS_DIR/etc/shadow"
 grep -q '^root:' "$ROOTFS_DIR/etc/group" 2>/dev/null || \
     echo 'root:x:0:root' > "$ROOTFS_DIR/etc/group"
 grep -q '^wheel:' "$ROOTFS_DIR/etc/group" 2>/dev/null || \
@@ -78,7 +79,7 @@ grep -q '^wheel:' "$ROOTFS_DIR/etc/group" 2>/dev/null || \
 grep -q '^live:' "$ROOTFS_DIR/etc/passwd" 2>/dev/null || \
     echo 'live:x:1000:1000:Monara Live:/home/live:/bin/bash' >> "$ROOTFS_DIR/etc/passwd"
 grep -q '^live:' "$ROOTFS_DIR/etc/shadow" 2>/dev/null || \
-    echo 'live::0:0:99999:7:::' >> "$ROOTFS_DIR/etc/shadow"
+    echo 'live::20000:0:99999:7:::' >> "$ROOTFS_DIR/etc/shadow"
 grep -q '^live:' "$ROOTFS_DIR/etc/group" 2>/dev/null || \
     echo 'live:x:1000:' >> "$ROOTFS_DIR/etc/group"
 grep -qx 'ttyS0' "$ROOTFS_DIR/etc/securetty" 2>/dev/null || \
