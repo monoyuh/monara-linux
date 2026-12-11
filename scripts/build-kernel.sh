@@ -33,8 +33,7 @@ fi
 for makefile in drivers/firmware/efi/libstub/Makefile \
                 arch/x86/boot/compressed/Makefile; do
     if ! grep -q '^KBUILD_CFLAGS += -std=gnu11' "$makefile"; then
-        sed -i '0,/^KBUILD_CFLAGS :=/s//KBUILD_CFLAGS += -std=gnu11\nKBUILD_CFLAGS :=/' \
-            "$makefile"
+        printf '\nKBUILD_CFLAGS += -std=gnu11\n' >> "$makefile"
     fi
 done
 
