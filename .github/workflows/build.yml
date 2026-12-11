@@ -26,7 +26,7 @@ jobs:
           pacman -S --noconfirm \
             base-devel gcc make wget curl tar cpio gzip xz \
             bc flex bison xorriso kmod archlinux-keyring \
-            qemu-system-x86
+            qemu-system-x86 qemu-img
 
       - name: Cache build intermediates
         uses: actions/cache@v4
@@ -58,6 +58,43 @@ jobs:
       - name: Smoke boot in QEMU
         shell: bash
         run: make smoke
+
+      - name: Install to disk in QEMU
+        shell: bash
+        run: |
+          set -uo pipefail
+          qemu-img create -f qcow2 /tmp/monara-test.qcow2 20G >/dev/null
+          printf '%s\n' /dev/sda YES monara-test testuser UTC \
+            testpass testpass testpass testpass > /tmp/install-answers.txt
+          timeout 300 qemu-system-x86_64 \
+            -cdrom "$(ls monara-*.iso | head -1)" \
+            -drive file=/tmp/monara-test.qcow2,format=qcow2 \
+            -m 3072 -smp 2 -display none -serial stdio -no-reboot \
+            < /tmp/install-answers.txt > /tmp/monara-install.log 2>&1 || true
+          grep -q 'Monara Linux installed to /dev/sda' /tmp/monara-install.log || {
+            echo 'installer did not complete' >&2
+            tail -60 /tmp/monara-install.log >&2
+            exit 1
+          }
+          timeout 120 qemu-system-x86_64 \
+            -drive file=/tmp/monara-test.qcow2,format=qcow2 \
+            -m 1024 -smp 2 -display none -serial stdio -no-reboot \
+            > /tmp/monara-installed-boot.log 2>&1 || true
+          grep -q 'monara-test login:' /tmp/monara-installed-boot.log || {
+            echo 'installed system did not reach login' >&2
+            tail -60 /tmp/monara-installed-boot.log >&2
+            exit 1
+          }
+
+      - name: Upload install logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: monara-install-logs
+          path: |
+            /tmp/monara-install.log
+            /tmp/monara-installed-boot.log
+          if-no-files-found: ignore
 
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
