@@ -104,8 +104,10 @@ else
 fi
 
 ROOT_UUID=$(blkid -s UUID -o value "${P}3")
+ROOT_PARTUUID=$(blkid -s PARTUUID -o value "${P}3")
 BOOT_UUID=$(blkid -s UUID -o value "${P}2")
 [ -n "$ROOT_UUID" ] || err "Could not read root UUID"
+[ -n "$ROOT_PARTUUID" ] || err "Could not read root PARTUUID"
 
 cat > /mnt/target/boot/limine.conf <<EOF
 # Monara Linux
@@ -118,13 +120,13 @@ serial_baudrate: 115200
     protocol: linux
     kernel_path: boot():/vmlinuz-monara
     module_path: boot():/initramfs.gz
-    cmdline: root=UUID=$ROOT_UUID rw console=tty0 console=ttyS0,115200 loglevel=3
+    cmdline: root=PARTUUID=$ROOT_PARTUUID rw console=tty0 console=ttyS0,115200 loglevel=3
 
 /Monara Linux (verbose)
     protocol: linux
     kernel_path: boot():/vmlinuz-monara
     module_path: boot():/initramfs.gz
-    cmdline: root=UUID=$ROOT_UUID rw console=tty0 console=ttyS0,115200 loglevel=7
+    cmdline: root=PARTUUID=$ROOT_PARTUUID rw console=tty0 console=ttyS0,115200 loglevel=7
 EOF
 
 if [ -x /usr/bin/limine ]; then
