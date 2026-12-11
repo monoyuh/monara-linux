@@ -111,6 +111,8 @@ cat > /mnt/target/boot/limine.conf <<EOF
 # Monara Linux
 timeout: 5
 default_entry: 1
+serial: yes
+serial_baudrate: 115200
 
 /Monara Linux
     protocol: linux
