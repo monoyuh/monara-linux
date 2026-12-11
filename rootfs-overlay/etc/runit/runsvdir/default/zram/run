@@ -1,0 +1,10 @@
+#!/bin/sh
+# Compressed RAM swap - keeps the system responsive under memory pressure.
+exec 2>&1
+
+modprobe zram num_devices=1 2>/dev/null || true
+[ -e /sys/block/zram0/disksize ] || exit 0
+
+echo 512M > /sys/block/zram0/disksize
+mkswap /dev/zram0 >/dev/null 2>&1 || exit 0
+swapon -p 100 /dev/zram0

@@ -34,7 +34,7 @@ The exact package set used by CI lives in the GitHub Actions workflow under `.gi
 Profiles are plain package lists in `profiles/`:
 
 - `profiles/minimal.packages` — CLI core: busybox, pacman, runit, kernel modules, essentials. The default.
-- `profiles/desktop.packages` — minimal plus X11, openbox, a terminal and a browser.
+- `profiles/desktop.packages` — minimal plus X11, IceWM, a small terminal and a text browser.
 
 Select a profile with the `PROFILE` variable:
 

@@ -1,6 +1,6 @@
 # Monara Linux
 
-Monara Linux is a minimal, general-purpose Linux distribution intended to be a daily driver. It combines an Arch userland (pacman, rolling updates from Arch `core` and `extra`) with [runit](https://voidlinux.org/) as the init system, a trimmed custom kernel, and the Limine bootloader for both BIOS and UEFI.
+Monara Linux is a minimal, low-memory, high-performance Linux distribution. It combines an Arch userland (pacman, rolling updates from Arch `core` and `extra`) with [runit](https://voidlinux.org/) as the init system, a trimmed custom kernel, compressed RAM swap (zram), Mesa runtime tuning, IceWM as the desktop, and the Limine bootloader for both BIOS and UEFI.
 
 It is a small system that stays small: no systemd, no source-build toolchain on the target, no immutable image to work around. You get a normal, writable Arch-style userspace that you can update with `pacman -Syu`, booted by a small initramfs and managed by runit services.
 
@@ -12,7 +12,7 @@ It is a small system that stays small: no systemd, no source-build toolchain on 
 - **Arch userland.** Real pacman, real Arch `core`/`extra` packages, normal signature checking. `pacman -Syu` works on installed systems.
 - **No systemd.** runit handles stage 1 setup, stage 2 services, and stage 3 shutdown. Service definitions are plain run scripts.
 - **Small and understandable.** A minimal kernel, a tiny initramfs (busybox + init + root-mount modules only), and a build pipeline made of shell scripts you can read.
-- **Broad hardware support.** The kernel keeps common GPU, sound, and WiFi drivers plus cgroups, namespaces, FUSE and overlayfs so containers and browsers work. Debug and tracing options are stripped.
+- **Low memory, high performance.** zram swap by default, Mesa runtime tuning, an IceWM desktop profile with no heavy browser, and a kernel with debug/tracing stripped.
 - **Reproducible, compatible defaults.** x86-64-v2 baseline, `-O2`, no LTO by default; overridable in config.
 
 ## Non-goals
@@ -27,7 +27,7 @@ Prerequisites are an Arch host (or the CI container), QEMU, and the usual ISO/ke
 
 ```sh
 make build                    # build rootfs + kernel + initramfs (minimal profile)
-PROFILE=desktop make build    # same, with X11/openbox/terminal/browser
+PROFILE=desktop make build    # same, with X11 + IceWM (low-memory desktop)
 make iso                      # produce monara-0.2.0.iso in the repo root
 make run                      # boot that ISO in QEMU
 ```

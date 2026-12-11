@@ -1,21 +1,15 @@
 # Monara Linux - desktop profile
-# Extends the minimal profile with a small X11 desktop.
-# Nothing here starts systemd: runit launches the X server via startx.
+# Low-memory X11 desktop: IceWM + a small terminal, no heavy browser.
+# Extends profiles/minimal.packages.
 
 xorg-server
 xorg-xinit
 xf86-input-libinput
 mesa
 libinput
-openbox
+icewm
 xterm
-firefox
+terminus-font
+links
 alsa-utils
 dbus
-pipewire
-pipewire-alsa
-pipewire-pulse
-ttf-dejavu
-xdg-utils
-xdg-user-dirs
-polkit

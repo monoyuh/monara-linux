@@ -68,7 +68,7 @@ Wired networking and common WiFi drivers are included in the kernel. Bring inter
 
 ### Desktop profile
 
-The `minimal` profile installs the CLI core. To get X11, openbox, a terminal and a browser, build with:
+The `minimal` profile installs the CLI core. To get X11 with IceWM, a small terminal and a text browser, build with:
 
 ```sh
 PROFILE=desktop make build

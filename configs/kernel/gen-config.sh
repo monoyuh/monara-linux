@@ -36,6 +36,8 @@ enable CONFIG_ISO9660_FS
 enable CONFIG_FUSE_FS
 enable CONFIG_OVERLAY_FS
 enable CONFIG_BLK_DEV_LOOP
+enable CONFIG_ZRAM
+enable CONFIG_ZRAM_WRITEBACK
 enable CONFIG_MD
 enable CONFIG_DM_MIRROR
 
@@ -59,6 +61,10 @@ module_ CONFIG_CFG80211
 enable CONFIG_WLAN
 
 # Trim things that only help kernel developers.
+disable CONFIG_KEYS
+disable CONFIG_SYSTEM_TRUSTED_KEYRING
+disable CONFIG_SYSTEM_BLACKLIST_KEYRING
+disable CONFIG_SYSTEM_REVOCATION_LIST
 disable CONFIG_DEBUG_INFO
 disable CONFIG_DEBUG_INFO_BTF
 disable CONFIG_FTRACE
@@ -71,7 +77,9 @@ disable CONFIG_BUG_ON_DATA_CORRUPTION
 ./scripts/config --set-val CONFIG_HZ 300
 
 make olddefconfig
-cp .config "$OUTPUT"
+if [ "$(readlink -f .config)" != "$(readlink -f "$OUTPUT")" ]; then
+    cp .config "$OUTPUT"
+fi
 
 echo "Kernel config generated: $OUTPUT"
 wc -l "$OUTPUT"

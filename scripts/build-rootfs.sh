@@ -45,9 +45,13 @@ info "Installing profile '$PROFILE' (${#PACKAGES[@]} packages)"
 # runit is not in the Arch repositories; build the small upstream release.
 info "Building runit $RUNIT_VERSION"
 srcdir=$(extract_source "$SOURCES_DIR/runit-$RUNIT_VERSION.tar.gz" "runit-$RUNIT_VERSION")
+runit_src=$(find "$srcdir" -mindepth 1 -maxdepth 3 -type d -name "runit-$RUNIT_VERSION" | head -1)
+[ -n "$runit_src" ] || die "Could not find runit source directory in $srcdir"
 (
-    cd "$srcdir/admin/runit-$RUNIT_VERSION"
-    CC="gcc $CFLAGS" ./package/compile
+    cd "$runit_src"
+    # runit 2.2.0 predates C99 prototypes; gcc defaults to C23 now.
+    printf 'gcc -std=gnu89 -O2 -Wall\n' > src/conf-cc
+    ./package/compile
     mkdir -p "$ROOTFS_DIR/usr/bin" "$ROOTFS_DIR/sbin"
     cp command/* "$ROOTFS_DIR/usr/bin/"
     ln -sf /usr/bin/runit "$ROOTFS_DIR/sbin/init"
