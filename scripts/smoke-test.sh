@@ -25,7 +25,7 @@ mkdir -p "$CACHE_DIR"
 set +e
 timeout "${SMOKE_TIMEOUT:-120}" qemu-system-x86_64 \
     -cdrom "$ISO" \
-    -m 512M -smp 2 \
+    -m 2048M -smp 2 \
     -display none -serial stdio \
     -no-reboot 2>&1 | tee "$LOG"
 set -e
