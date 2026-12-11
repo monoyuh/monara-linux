@@ -38,6 +38,7 @@ mapfile -t PACKAGES < <(read_packages "$PACKAGES_FILE")
 info "Installing profile '$PROFILE' (${#PACKAGES[@]} packages)"
 "${PACMAN[@]}" \
     --root "$ROOTFS_DIR" \
+    --dbpath "$ROOTFS_DIR/var/lib/pacman" \
     --config "$PACMAN_CONF" \
     --cachedir "$CACHE_DIR/pacman-pkg" \
     -Sy --needed --noconfirm "${PACKAGES[@]}"
