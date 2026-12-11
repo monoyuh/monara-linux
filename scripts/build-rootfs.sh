@@ -93,7 +93,7 @@ cp "$limine_dir"/BOOTX64.EFI "$ROOTFS_DIR/usr/share/limine/" 2>/dev/null || true
 cp "$limine_dir"/limine "$ROOTFS_DIR/usr/bin/limine" 2>/dev/null || true
 
 # Drop only genuinely useless payload; keep man pages and locales.
-rm -rf "$ROOTFS_DIR"/usr/share/{doc,gtk-doc,help,licenses} 2>/dev/null || true
+rm -rf "$ROOTFS_DIR"/usr/share/{doc,gtk-doc,help,licenses,man,locale} 2>/dev/null || true
 find "$ROOTFS_DIR/usr/lib" -type f \( -name '*.a' -o -name '*.la' \) -delete 2>/dev/null || true
 strip_rootfs
 

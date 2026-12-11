@@ -2,6 +2,9 @@
 # Low-memory X11 desktop: IceWM + a small terminal, no heavy browser.
 # Extends profiles/minimal.packages.
 
+linux-firmware-intel
+linux-firmware-amdgpu
+linux-firmware-realtek
 xorg-server
 xorg-xinit
 xf86-input-libinput

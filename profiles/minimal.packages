@@ -37,12 +37,6 @@ openssh
 ca-certificates
 curl
 wget
-git
-python
-man-db
-man-pages
-bash-completion
-linux-firmware
 kbd
 tzdata
 shadow

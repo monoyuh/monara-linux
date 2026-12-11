@@ -38,12 +38,12 @@ distclean: clean
 run: monara-*.iso
 	@echo "==> Booting Monara in QEMU..."
 	@ISO=$$(ls monara-*.iso 2>/dev/null | head -1); \
-	exec qemu-system-x86_64 -cdrom "$ISO" -m 2048M -smp 2 -display none -serial stdio
+	exec qemu-system-x86_64 -cdrom "$ISO" -m 3072M -smp 2 -display none -serial stdio
 
 run-nokvm: monara-*.iso
 	@echo "==> Booting Monara in QEMU (no KVM)..."
 	@ISO=$$(ls monara-*.iso 2>/dev/null | head -1); \
-	exec qemu-system-x86_64 -cdrom "$ISO" -m 2048M -smp 2 -display none -serial stdio
+	exec qemu-system-x86_64 -cdrom "$ISO" -m 3072M -smp 2 -display none -serial stdio
 
 help:
 	@echo "Monara Linux Build System"
