@@ -37,7 +37,7 @@ jobs:
             cache/kernel-modules
             cache/pacman-pkg
             cache/limine
-          key: monara-${{ hashFiles('config', 'configs/kernel/gen-config.sh', 'scripts/build-kernel.sh', 'scripts/fetch.sh', 'scripts/lib.sh') }}
+          key: monara-${{ hashFiles('config', 'configs/kernel/gen-config.sh', 'scripts/build-kernel.sh', 'scripts/fetch.sh') }}
 
       - name: Static checks
         shell: bash

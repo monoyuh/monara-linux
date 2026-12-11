@@ -92,37 +92,40 @@ find_lib_in_rootfs() {
     echo "$found"
 }
 
-copy_runtime_libs() {
-    local binary="$1" dest="$2"
-    local lib base src interp
-
-    mkdir -p "$dest/lib" "$dest/lib64"
-
-    interp=$(readelf -l "$binary" 2>/dev/null | \
-        sed -n 's/.*interpreter: *\([^]]*\)].*/\1/p' | head -1)
-    if [ -n "$interp" ]; then
-        local interp_src="$ROOTFS_DIR$interp"
-        [ -f "$interp_src" ] || interp_src=$(find_lib_in_rootfs "$(basename "$interp")")
-        if [ -n "$interp_src" ] && [ -f "$interp_src" ]; then
-            cp -L "$interp_src" "$dest/lib/$(basename "$interp")" 2>/dev/null || true
-            ln -sf "/lib/$(basename "$interp")" "$dest/lib64/$(basename "$interp")" 2>/dev/null || true
-        fi
-    fi
-
+copy_lib_tree() {
+    local binary="$1" dest="$2" lib base src
     for lib in $(needed_libs "$binary"); do
         base=$(basename "$lib")
         [ -f "$dest/lib/$base" ] && continue
         src=$(find_lib_in_rootfs "$base")
         [ -n "$src" ] || { info "  warning: no rootfs copy of $base"; continue; }
         cp -L "$src" "$dest/lib/$base" 2>/dev/null || true
-        for nested in $(needed_libs "$src"); do
-            local nbase nested_src
-            nbase=$(basename "$nested")
-            [ -f "$dest/lib/$nbase" ] && continue
-            nested_src=$(find_lib_in_rootfs "$nbase")
-            [ -n "$nested_src" ] && cp -L "$nested_src" "$dest/lib/$nbase" 2>/dev/null || true
-        done
+        cp -L "$src" "$dest/usr/lib/$base" 2>/dev/null || true
+        copy_lib_tree "$src" "$dest"
     done
+}
+
+copy_runtime_libs() {
+    local binary="$1" dest="$2"
+    local interp interp_src
+
+    mkdir -p "$dest/lib" "$dest/usr/lib" "$dest/lib64"
+
+    interp=$(readelf -l "$binary" 2>/dev/null | \
+        sed -n 's/.*interpreter: *\([^]]*\)].*/\1/p' | head -1)
+    if [ -n "$interp" ]; then
+        interp_src="$ROOTFS_DIR$interp"
+        [ -f "$interp_src" ] || interp_src=$(find_lib_in_rootfs "$(basename "$interp")")
+        if [ -n "$interp_src" ] && [ -f "$interp_src" ]; then
+            cp -L "$interp_src" "$dest/lib/$(basename "$interp")" 2>/dev/null || true
+            cp -L "$interp_src" "$dest/usr/lib/$(basename "$interp")" 2>/dev/null || true
+            ln -sf "/lib/$(basename "$interp")" "$dest/lib64/$(basename "$interp")" 2>/dev/null || true
+        fi
+    fi
+
+    copy_lib_tree "$binary" "$dest"
+    [ -f "$ROOTFS_DIR/etc/ld.so.cache" ] && \
+        cp "$ROOTFS_DIR/etc/ld.so.cache" "$dest/etc/ld.so.cache" 2>/dev/null || true
 }
 
 ensure_limine() {
