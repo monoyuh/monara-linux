@@ -75,7 +75,7 @@ jobs:
           send "root\r"
           expect "Password:"
           send "\r"
-          expect -re {# $}
+          expect -re {# }
           send "monara-install\r"
           expect "Target disk"
           send "/dev/sda\r"
