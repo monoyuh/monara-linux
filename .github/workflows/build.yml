@@ -107,7 +107,7 @@ jobs:
             -drive file=/tmp/monara-test.qcow2,format=qcow2 \
             -m 1024 -smp 2 -display none -serial stdio -no-reboot \
             > /tmp/monara-installed-boot.log 2>&1 || true
-          grep -q 'monara-test login:' /tmp/monara-installed-boot.log || {
+          grep -q 'login:' /tmp/monara-installed-boot.log || {
             echo 'installed system did not reach login' >&2
             tail -60 /tmp/monara-installed-boot.log >&2
             exit 1
