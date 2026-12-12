@@ -106,8 +106,12 @@ fi || {
     exec /bin/sh
 }
 
-if [ ! -x /newroot/sbin/init ]; then
-    echo "[ Monara ] /sbin/init missing on root device; dropping to rescue shell."
+initpath=/sbin/init
+if [ ! -x "/newroot$initpath" ]; then
+    initpath=/usr/bin/runit
+fi
+if [ ! -x "/newroot$initpath" ]; then
+    echo "[ Monara ] no init found on root device; dropping to rescue shell."
     exec /bin/sh
 fi
 
@@ -118,4 +122,4 @@ mount --move /dev /newroot/dev
 
 echo "[ Monara ] Starting runit"
 cd /newroot
-exec /bin/switch_root /newroot /sbin/init
+exec /bin/switch_root /newroot "$initpath"
