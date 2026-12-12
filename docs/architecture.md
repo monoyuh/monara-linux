@@ -42,7 +42,7 @@ The live ISO passes `root=live`; `/init` recognises that and execs `/sbin/init` 
 
 ## Boot flow
 
-1. **Firmware → Limine.** Limine is installed for BIOS and UEFI and presents the boot menu. Its `limine.conf` is written by the installer with UUID-based root references so boot does not break when device names change.
+1. **Firmware → Limine.** Limine is installed for BIOS and UEFI and presents the boot menu. Its `limine.conf` is written by the installer with the computed root device path; `fstab` uses filesystem UUIDs.
 2. **Limine → kernel + initramfs.** Limine loads the trimmed kernel and the tiny initramfs and passes the kernel command line, including `root=`.
 3. **initramfs `/init`.** The init script:
    - mounts `/proc`, `/sys` and `/dev` (via devtmpfs/mdev-style population in busybox),

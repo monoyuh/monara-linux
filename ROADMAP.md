@@ -1,8 +1,8 @@
 # Roadmap
 
-This document tracks the v0.2 foundation and the milestones after it. The v0.2 items below are implemented in the tree but are **pending verification by a full clean ISO build and QEMU smoke boot**. See [README.md](README.md) for what is known to work.
+This document tracks the v0.2 foundation and the milestones after it. Every v0.2 item below is implemented and verified by GitHub Actions: clean build, ISO creation, live QEMU smoke boot, automated disk installation and first boot of the installed system. See [README.md](README.md).
 
-## v0.2 — foundation (code complete, unverified)
+## v0.2 — foundation (verified)
 
 Goal: a bootable, installable system that can serve as a daily driver base.
 

@@ -4,7 +4,7 @@ Monara Linux is a minimal, low-memory, high-performance Linux distribution. It c
 
 It is a small system that stays small: no systemd, no source-build toolchain on the target, no immutable image to work around. You get a normal, writable Arch-style userspace that you can update with `pacman -Syu`, booted by a small initramfs and managed by runit services.
 
-> Status: v0.2 is a foundation-in-progress. The build system is being rewritten around a package-profile + pacman rootfs model (described in these docs). The earlier v0.1 prototype proved the boot path but its internals are not the design documented here. Expect rough edges. See [ROADMAP.md](ROADMAP.md).
+> Status: v0.2 is verified by CI: the ISO builds, boots into the live environment, installs to a disk, and the installed system boots to a login prompt on serial and VGA consoles. Download the ISO from the latest passing GitHub Actions run until a tagged release is published. See [ROADMAP.md](ROADMAP.md).
 
 ## Goals
 
@@ -32,7 +32,7 @@ make iso                      # produce monara-0.2.0.iso in the repo root
 make run                      # boot that ISO in QEMU
 ```
 
-Boot the live ISO, log in, and run `monara-install` to install to a disk. The installer creates a GPT disk with a 1 MiB BIOS boot partition, a 512 MiB EFI partition and an ext4 root, copies the rootfs, installs the kernel, initramfs and Limine for both BIOS and UEFI, writes UUID-based `limine.conf` and `fstab`, creates a normal user and passwords, and sets hostname, locale and timezone. Step-by-step details are in [docs/install.md](docs/install.md).
+The live ISO carries the full rootfs in an initramfs, so it needs about 3 GB of RAM to boot; the installed system boots a tiny 3 MB initramfs and uses zram swap, so it is much lighter. Boot the live ISO, log in, and run `monara-install` to install to a disk. The installer creates a GPT disk with a 1 MiB BIOS boot partition, a 512 MiB EFI partition and an ext4 root, copies the rootfs, installs the kernel, initramfs and Limine for both BIOS and UEFI, writes UUID-based `limine.conf` and `fstab`, creates a normal user and passwords, and sets hostname, locale and timezone. Step-by-step details are in [docs/install.md](docs/install.md).
 
 ## Repository layout
 

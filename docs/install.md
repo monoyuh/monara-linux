@@ -28,7 +28,7 @@ The installer is interactive. It will:
 7. Set hostname, locale and timezone.
 8. Populate the pacman keyring so signed packages work on first boot.
 
-Using UUIDs in `limine.conf` and `fstab` means boot and mounts keep working even if the kernel assigns different `/dev/sdX` names after a reboot or when other disks are attached.
+`fstab` uses filesystem UUIDs; the boot entry uses the root device path computed by the installer (for example `/dev/sda3`, or `/dev/nvme0n1p3`) because the tiny initramfs cannot yet resolve UUID/PARTUUID reliably. The init script also accepts `UUID=`, `PARTUUID=` and `LABEL=` root parameters if you want to edit `limine.conf` manually.
 
 ## 3. First boot
 
